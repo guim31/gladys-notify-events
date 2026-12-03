@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-03
+
 ### Added
 
 - Notifications from Gladys to Notify.Events channels (Telegram, Slack, Discord,
@@ -24,3 +26,6 @@ the notes of the version's GitHub Release.
   form.
 - "Send a test message" action in the configuration.
 - Texts in English, French, German and Spanish.
+
+[Unreleased]: https://github.com/guim31/gladys-notify-events/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-notify-events/releases/tag/v1.0.0
