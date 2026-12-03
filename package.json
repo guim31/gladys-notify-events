@@ -1,8 +1,8 @@
 {
-  "name": "gladys-integration-template-js",
+  "name": "gladys-notify-events",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "Gladys Assistant integration: notifications from scenes to Telegram, Slack, Discord, e-mail, SMS… via Notify.Events.",
   "type": "module",
   "main": "index.js",
   "scripts": {

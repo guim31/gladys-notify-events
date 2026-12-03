@@ -32,15 +32,17 @@ pushing.
 
 ```
 index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
-src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
-src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
+src/app.js                        the integration: config, discovery, scene action and trigger, action, widget
+src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults), channel slots, normalization
+src/devices.js                    one device per channel slot (text states + test button)
+src/notify/client.js              Notify.Events "execute" call, image download, error kinds
+src/notify/http.js                the only network code (fetch, size-capped body)
+src/texts.js                      every text sent to Gladys, four languages
+src/widgets.js                    dashboard widget content
+src/store.js, src/log.js          /data persistence (last outcome per channel), once-only failure logs
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys (mandatory)
+test/                             node --test, against the SDK's fake Gladys and test/helpers/fakeNotifyEvents.js
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -259,3 +261,25 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## Notify.Events (cette intégration)
+
+- **API** : une seule route, `POST https://notify.events/api/v1/channel/source/<jeton>/execute`, en
+  `multipart/form-data` : `title`, `content`, `priority` (`lowest`…`highest`), `level` (`verbose`, `info`,
+  `notice`, `warning`, `error`, `success` : pas de `critical`), pièces jointes `images[]` / `files[]`. Champs et
+  valeurs tirés des clients officiels (notify-events/nodejs, python, bash). Jeton de 32 caractères.
+- **Vérifié contre le vrai service** (03/12/2026) : un jeton inconnu répond `404`
+  `{"name":"Not Found","message":"Requested object was not found!",…}` (fixture `test/fixtures/notify-events-404.json`).
+  La réponse d'un envoi réussi n'a pas pu être vue (pas de compte) : tout `2xx` vaut succès.
+- **Aucun appel ne vérifie un jeton sans envoyer de message** : pas de test au démarrage ni en tâche de fond ; le
+  statut de connexion n'est rouge que sans jeton, avec un jeton mal formé, ou après un `404` sur le dernier envoi
+  d'un canal. Une panne réseau se voit sur l'appareil du canal, pas sur le statut.
+- **Formule gratuite** : 50 messages par mois, 2 canaux, pas de pièce jointe (code d'erreur exact inconnu :
+  rangé dans « rejected », avec le message du service entre parenthèses).
+- **Image** : une intégration externe ne lit pas les caméras des autres intégrations ; l'image vient d'une URL
+  téléchargée par le conteneur (Basic dans l'URL converti en en-tête, car `fetch` refuse les identifiants dans
+  l'URL ; 5 Mo au plus ; `image/*` exigé). Image en échec : le message part quand même, avec une mention.
+- **Identité d'un canal** : le numéro d'emplacement (1 à 5) de la configuration, jamais le jeton (secret) ni le
+  nom. Les états des appareils sont des `text/text` republiés toutes les 12 h.
+- Le jeton est dans le chemin de l'URL : ne jamais journaliser l'URL de Notify.Events ni l'erreur brute de
+  `fetch` avec sa cause.
