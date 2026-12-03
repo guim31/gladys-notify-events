@@ -121,7 +121,7 @@ test('fetchImage: Basic credentials, content type, file name and size limit', as
   assert.deepEqual(image, { bytes: JPEG, contentType: 'image/jpeg', fileName: 'private.jpg' });
 
   const cgi = await fetchImage(`${base}/cgi-bin/snapshot.cgi?channel=1`, { request: httpRequest });
-  assert.equal(cgi.fileName, 'snapshot.cgi');
+  assert.equal(cgi.fileName, 'image.png', 'a .cgi name is not an image name');
   assert.equal(cgi.contentType, 'image/png');
 
   await assert.rejects(fetchImage(`${base}/private.jpg`, { request: httpRequest }), {

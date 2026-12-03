@@ -2,7 +2,7 @@
 
 Sende die Benachrichtigungen deiner Gladys-Szenen an alle Messenger, die [Notify.Events](https://notify.events/) erreicht: Telegram, Slack, Discord, Microsoft Teams, E-Mail, SMS, Sprachanrufe, seine Mobil-App… Ein Notify.Events-Kanal fasst die Empfänger zusammen; Gladys sendet an den Kanal.
 
-> Developed without the hardware: feedback welcome. Ohne die Hardware entwickelt: Rückmeldungen sind willkommen. Diese Integration wurde nach den offiziellen Notify.Events-Clients ohne Notify.Events-Konto geschrieben; nur die Ablehnung eines unbekannten Tokens wurde beim echten Dienst geprüft. Erzähl uns auf [GitHub](https://github.com/guim31/gladys-notify-events/issues), wie sie bei dir funktioniert.
+> Ohne die Hardware entwickelt: Rückmeldungen sind willkommen. Diese Integration wurde nach den offiziellen Notify.Events-Clients ohne Notify.Events-Konto geschrieben; nur die Ablehnung eines unbekannten Tokens wurde beim echten Dienst geprüft. Erzähl uns auf [GitHub](https://github.com/guim31/gladys-notify-events/issues), wie sie bei dir funktioniert.
 
 ## Was du bekommst
 

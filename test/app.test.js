@@ -4,6 +4,7 @@
 // -----------------------------------------------------------------------------
 
 import test from 'node:test';
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
 import {
@@ -29,6 +30,14 @@ const quiet = (t) => {
   t.mock.method(console, 'log', () => {});
   t.mock.method(console, 'error', () => {});
 };
+
+const fingerprint = (token) => createHash('sha256').update(token).digest('hex').slice(0, 12);
+const badToken = (names) => ({
+  en: `${ERROR_TEXT.bad_token.en} ${names}`,
+  fr: `${ERROR_TEXT.bad_token.fr} ${names}`,
+  de: `${ERROR_TEXT.bad_token.de} ${names}`,
+  es: `${ERROR_TEXT.bad_token.es} ${names}`,
+});
 
 const featureId = (world, slot, key) =>
   world.gladys.externalIds('channel', String(slot)).feature(key);
@@ -71,7 +80,7 @@ test('a malformed token turns the status red at once', async (t) => {
   t.after(() => world.app.stop());
   assert.deepEqual(world.fake.connectionStatus, {
     connected: false,
-    message: ERROR_TEXT.bad_token,
+    message: badToken('Family Telegram'),
   });
 });
 
@@ -167,6 +176,17 @@ test('send_notification: an image that cannot be loaded does not stop the alert'
     image_url: 'http://camera.test/page.html',
   });
   assert.match(world.notify.received[1].fields.content, /text\/html/);
+
+  // A malformed escape in the URL is no reason to drop a good image.
+  world.notify.images['http://camera.test/snap%ZZ.jpg'] =
+    world.notify.images['http://camera.test/snapshot.jpg'];
+  await world.fake.sceneAction(SCENE_ACTIONS.SEND, {
+    channel: devices[0].external_id,
+    message: 'Escaped',
+    image_url: 'http://us%ZZer:pw@camera.test/snap%ZZ.jpg',
+  });
+  assert.equal(world.notify.received[2].fields.content, 'Escaped');
+  assert.equal(world.notify.received[2].images[0].name, 'image.jpg');
 });
 
 test('send_notification: failures are red, with the reason in four languages', async (t) => {
@@ -228,7 +248,7 @@ test('a token Notify.Events does not know: red status, trigger, then recovery', 
   assert.match(ack.error.en, /does not know this token/);
   assert.deepEqual(world.fake.connectionStatus, {
     connected: false,
-    message: ERROR_TEXT.bad_token,
+    message: badToken('Family Telegram'),
   });
   assert.deepEqual(world.fake.sceneEvents, [
     {
@@ -253,8 +273,10 @@ test('a token Notify.Events does not know: red status, trigger, then recovery', 
     message: 'x',
   });
   assert.equal(world.fake.sceneEvents.length, 2);
-  // The token pasted again: green after the next message.
+  // The token corrected: green at once, the old refusal forgotten.
   await world.fake.configUpdated({ ...BASE_CONFIG });
+  assert.deepEqual(world.fake.connectionStatus, { connected: true });
+  assert.equal(world.fake.lastState(featureId(world, 1, FEATURES.RESULT)), 'Never');
   ack = await world.fake.sceneAction(SCENE_ACTIONS.SEND, {
     channel: devices[0].external_id,
     message: 'Hi',
@@ -314,6 +336,7 @@ test('the button of a channel device sends a test message', async (t) => {
   const button = devices[0].features.find((feature) => feature.type === 'push');
   const ack = await world.fake.setValue(devices[0], button, 1);
   assert.equal(ack.success, true);
+  await world.app.settled();
   assert.match(world.notify.received[0].fields.content, /^Testnachricht von Gladys/);
 });
 
@@ -431,15 +454,19 @@ test('the token only travels in the path of the Notify.Events URL', async (t) =>
 test('the integration starts from what the store remembers', async (t) => {
   quiet(t);
   const notify = createFakeNotifyEvents();
+  const refused = (token) => ({
+    result: { ok: false, kind: 'token', at: '2026-12-01T08:00:00Z' },
+    token: fingerprint(token),
+  });
   const world = await createWorld({
     notify,
-    stored: {
-      channels: { 1: { result: { ok: false, kind: 'token', at: '2026-12-01T08:00:00Z' } } },
-    },
+    stored: { channels: { 1: refused(TOKEN_A), 3: refused('an older token of slot 3') } },
   });
   t.after(() => world.app.stop());
+  // Slot 1 kept its token: still refused. Slot 3 has a new one: forgotten.
   assert.deepEqual(world.fake.connectionStatus, {
     connected: false,
-    message: ERROR_TEXT.bad_token,
+    message: badToken('Family Telegram'),
   });
+  assert.equal(world.store.data.channels['3'].result, undefined);
 });

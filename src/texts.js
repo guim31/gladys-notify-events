@@ -72,10 +72,10 @@ export const ERROR_TEXT = {
     es: 'Ningún canal Notify.Events: introduzca un token de fuente en la configuración',
   },
   bad_token: {
-    en: 'A token of the configuration is refused: see the device of its channel',
-    fr: 'Un jeton de la configuration est refusé : voyez l’appareil de son canal',
-    de: 'Ein Token der Konfiguration wird abgelehnt: Sieh dir das Gerät seines Kanals an',
-    es: 'Se rechaza un token de la configuración: vea el dispositivo de su canal',
+    en: 'Notify.Events refuses the token of this channel, paste it again:',
+    fr: 'Notify.Events refuse le jeton de ce canal, recollez-le :',
+    de: 'Notify.Events lehnt das Token dieses Kanals ab, füge es erneut ein:',
+    es: 'Notify.Events rechaza el token de este canal, péguelo de nuevo:',
   },
   unknown_channel: {
     en: 'This channel is no longer in the configuration of the integration',

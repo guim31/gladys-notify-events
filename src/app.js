@@ -14,6 +14,7 @@
 // nothing runs in the background but the 12-hour heartbeat of the states.
 // -----------------------------------------------------------------------------
 
+import { createHash } from 'node:crypto';
 import { createLogger } from '@gladysassistant/integration-sdk';
 import { normalizeConfig } from './config.js';
 import { buildDevice, channelStates, deviceIdOf, slotOf } from './devices.js';
@@ -49,6 +50,9 @@ const MAX_STORED_MESSAGE = 200;
 
 const text = (value) => (typeof value === 'string' ? value.trim() : '');
 
+// A short fingerprint of a token: tells a changed token apart without storing it.
+const fingerprint = (token) => createHash('sha256').update(token).digest('hex').slice(0, 12);
+
 /**
  * @param {import('@gladysassistant/integration-sdk').GladysIntegration} gladys
  * @param {object} [options] replaced by the tests
@@ -70,10 +74,22 @@ export function registerHandlers(gladys, options = {}) {
   let loaded = null;
   let heartbeat = null;
   let lastStatus = null;
+  let pending = Promise.resolve(); // the last send started by a device button
   const lastTrigger = new Map(); // `${slot}:${reason}` → time
   const failureLogs = new Map(); // slot → failure log
+  const imageLogs = new Map(); // slot → failure log of the image downloads
 
   const findChannel = (slot) => config.channels.find((channel) => channel.slot === slot) ?? null;
+
+  function imageLog(slot) {
+    if (!imageLogs.has(slot)) {
+      imageLogs.set(
+        slot,
+        createFailureLog(logger, { recovered: `Channel ${slot}: images are attached again` }),
+      );
+    }
+    return imageLogs.get(slot);
+  }
 
   function failureLog(slot) {
     if (!failureLogs.has(slot)) {
@@ -101,16 +117,17 @@ export function registerHandlers(gladys, options = {}) {
    */
   async function publishStatus() {
     let message = null;
+    const refused = config.channels.filter(
+      (channel) =>
+        !TOKEN_PATTERN.test(channel.token) ||
+        records[String(channel.slot)]?.result?.kind === ERROR_KINDS.TOKEN,
+    );
     if (config.channels.length === 0) {
       message = ERROR_TEXT.no_channel;
-    } else if (
-      config.channels.some(
-        (channel) =>
-          !TOKEN_PATTERN.test(channel.token) ||
-          records[String(channel.slot)]?.result?.kind === ERROR_KINDS.TOKEN,
-      )
-    ) {
-      message = ERROR_TEXT.bad_token;
+    } else if (refused.length > 0) {
+      // Named as in the configuration: the device may not be added yet.
+      const names = refused.map((channel) => channel.name).join(', ');
+      message = each(ERROR_TEXT.bad_token, (line) => `${line} ${names}`);
     }
     const key = JSON.stringify(message);
     if (key === lastStatus || !gladys.connected) {
@@ -178,6 +195,24 @@ export function registerHandlers(gladys, options = {}) {
       });
     }
     await loaded;
+    // A token changed or pasted again: the outcome of the previous one no
+    // longer says anything about this channel.
+    for (const channel of config.channels) {
+      const key = String(channel.slot);
+      const hash = fingerprint(channel.token);
+      if (records[key]?.result && records[key].token !== hash) {
+        const { result: _result, ...rest } = records[key];
+        records = { ...records, [key]: rest };
+        lastTrigger.forEach((_, entry) => {
+          if (entry.startsWith(`${key}:`)) {
+            lastTrigger.delete(entry);
+          }
+        });
+        failureLogs.delete(channel.slot);
+        imageLogs.delete(channel.slot);
+        store.save({ channels: records });
+      }
+    }
     const malformed = config.channels.filter((channel) => !TOKEN_PATTERN.test(channel.token));
     logger.info(`${config.channels.length} Notify.Events channel(s) configured`);
     for (const channel of malformed) {
@@ -244,7 +279,10 @@ export function registerHandlers(gladys, options = {}) {
         }
         // The alert matters more than its picture: sent without it.
         imageError = err;
-        logger.warn(`Channel ${channel.slot}: image not attached (${err.message})`);
+        imageLog(channel.slot).fail(`Channel ${channel.slot}: image not attached (${err.message})`);
+      }
+      if (!imageError) {
+        imageLog(channel.slot).ok();
       }
     }
     const note = imageError
@@ -270,6 +308,7 @@ export function registerHandlers(gladys, options = {}) {
       await record(channel, {
         ...records[String(channel.slot)],
         result: { ok: false, kind: err.kind, detail: err.detail, at: now().toISOString() },
+        token: fingerprint(channel.token),
         message: summary,
       });
       await fireFailure(channel, err);
@@ -281,6 +320,7 @@ export function registerHandlers(gladys, options = {}) {
     const at = now().toISOString();
     await record(channel, {
       result: { ok: true, imageFailed: Boolean(imageError), at },
+      token: fingerprint(channel.token),
       message: summary,
       sentAt: at,
     });
@@ -364,16 +404,24 @@ export function registerHandlers(gladys, options = {}) {
     return each(REPORT_TEXT, (report, lang) => report.tested(nameList(sent, lang)));
   });
 
+  // The core awaits a set-value ack 5 s only, a send may take 15: the button
+  // is acknowledged at once, the outcome shows on the device and the trigger.
   gladys.onSetValue(async (device) => {
     const channel = findChannel(slotOf(gladys, device.external_id));
+    let target;
     try {
-      const target = requireChannel(channel?.slot ?? null);
-      await deliver(target, testMessage(), 'button');
-      logger.info(`Channel ${target.slot}: test message sent from its button`);
+      target = requireChannel(channel?.slot ?? null);
     } catch (err) {
       // The core logs a plain text: the English one.
-      throw new Error(err instanceof ActionFailure ? err.message.en : err.message, { cause: err });
+      throw new Error(err.message.en, { cause: err });
     }
+    pending = deliver(target, testMessage(), 'button')
+      .then(() => logger.info(`Channel ${target.slot}: test message sent from its button`))
+      .catch((err) =>
+        logger.debug(
+          `Channel ${target.slot}: button test failed: ${err.message?.en ?? err.message}`,
+        ),
+      );
   });
 
   gladys.onWidgetGet(WIDGET_KEY, async ({ language, settings }) => {
@@ -435,6 +483,10 @@ export function registerHandlers(gladys, options = {}) {
     },
     get records() {
       return records;
+    },
+    /** Resolves once the send started by a device button is over (tests). */
+    settled() {
+      return pending;
     },
     stop() {
       if (heartbeat) {

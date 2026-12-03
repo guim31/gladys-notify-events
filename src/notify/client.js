@@ -71,6 +71,15 @@ export function serviceDetail(body) {
   return text.length > 100 ? `${text.slice(0, 99)}…` : text;
 }
 
+/** decodeURIComponent, or the raw text when it holds a malformed escape. */
+const safeDecode = (value) => {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+};
+
 const networkError = (err, what) => {
   const timeout = err?.name === 'TimeoutError' || err?.name === 'AbortError';
   return new NotifyEventsError(
@@ -99,8 +108,8 @@ export async function fetchImage(url, { request, timeoutMs = IMAGE_TIMEOUT_MS } 
   }
   const headers = { accept: 'image/*' };
   if (target.username || target.password) {
-    const user = decodeURIComponent(target.username);
-    const password = decodeURIComponent(target.password);
+    const user = safeDecode(target.username);
+    const password = safeDecode(target.password);
     headers.authorization = `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}`;
     target.username = '';
     target.password = '';
@@ -138,8 +147,9 @@ export async function fetchImage(url, { request, timeoutMs = IMAGE_TIMEOUT_MS } 
     });
   }
   const extension = contentType.slice('image/'.length).replace(/[^a-z0-9]/g, '') || 'jpg';
-  const last = decodeURIComponent(target.pathname.split('/').pop() ?? '');
-  const fileName = /^[\w.-]{1,80}\.[a-z0-9]{2,5}$/i.test(last)
+  const last = safeDecode(target.pathname.split('/').pop() ?? '');
+  // Only an image name: a snapshot.cgi or .php would confuse the recipients.
+  const fileName = /^[\w.-]{1,80}\.(jpe?g|png|gif|webp|bmp)$/i.test(last)
     ? last
     : `image.${extension === 'jpeg' ? 'jpg' : extension}`;
   return { bytes: response.body, contentType, fileName };
