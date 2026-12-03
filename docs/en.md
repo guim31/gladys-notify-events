@@ -1,61 +1,69 @@
-# Demo Devices Template
+# Notify.Events
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+Send notifications from your Gladys scenes to all the messaging services [Notify.Events](https://notify.events/) can reach: Telegram, Slack, Discord, Microsoft Teams, e-mail, SMS, voice calls, its mobile app… One Notify.Events channel groups the recipients; Gladys sends to the channel.
+
+> Developed without the hardware: feedback welcome. This integration was written from the official Notify.Events clients without a Notify.Events account; only the refusal of an unknown token was checked against the real service. Tell us how it works for you on [GitHub](https://github.com/guim31/gladys-notify-events/issues).
 
 ## What you get
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+- **One device per channel**, found in Discovery: last result, last message, date of the last successful sending, and a button sending a test.
+- The scene action **Send a Notify.Events message**: title, message, priority, level and an optional image (a camera snapshot, for example), to one channel.
+- The scene trigger **Notify.Events message not sent**, to fall back on another channel or another integration.
+- The **Notify.Events** dashboard widget: the last result of each channel and a **Send a message** button opening a short form.
+- The **Send a test message** button of the configuration.
+
+## Requirements
+
+- Gladys 5.2.0 or later, with Internet access: everything goes through the Notify.Events cloud (`notify.events`).
+- A Notify.Events account. The free plan allows 50 messages a month and 2 channels, **without attachments**: the image needs a paid plan. Each message sent counts against your plan.
 
 ## Configuration
 
-1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+1. On notify.events, create a **channel** and add its **recipients** (Telegram, e-mail…).
+2. In the channel, add a **source**: choose **cURL** (any source giving a token works). Notify.Events shows its **token**, 32 characters.
+3. In Gladys, fill **Channel 1: name** (shown in Gladys) and **Channel 1: source token**, then save. Up to five channels, one token each.
+4. **Language of the integration texts** chooses the language of the names and states of the devices, of the test message and of the errors (French by default).
+5. **Send a test message** sends a message to every channel and says which ones received it.
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+The connection status turns red when no token is entered, when a token is malformed, or when Notify.Events refused the token of a channel at its last message.
 
-## Actions
+## Channels in Gladys
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+Open **Discovery**: each channel of the configuration is a device carrying its name. Add those you want to use: the scene action and the trigger list the channels added. The device shows the result of the last message (sent, sent without image, or the reason of the failure), that message and the date of the last successful sending; its button sends a test, whose outcome shows on the device.
+
+A channel is known by its position in the configuration (channel 1 to 5): moving a token to another position makes a new device.
 
 ## Scenes
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+**Send a Notify.Events message**: choose the channel among the devices added, then:
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
+- **Title** (optional) and **Message**: they accept the variables of the scene. The tags `<b>`, `<i>`, `<a>` and `<br>` are allowed.
+- **Priority**: lowest, low, normal, high, highest (normal when empty). The channel can filter by priority, and some recipients ring louder.
+- **Level**: verbose, information, notice, warning, error, success (information when empty). Some recipients color the message by level.
+- **Image URL** (optional): an `http://` or `https://` address the integration downloads and attaches, such as the snapshot URL of a camera (`http://user:password@camera/snapshot.jpg`, Basic authentication). 5 MB at most. If the image cannot be loaded, the message leaves anyway, with a note.
+
+The action fails, in red, when the message is not sent: unknown token, Notify.Events unreachable, too many messages, message refused (limit of the plan, attachment on the free plan…). The scene goes on with its next actions.
+
+**Notify.Events message not sent**: fires when a message of a scene, of the widget or of a test could not be sent, at most once per channel and reason every 15 minutes. Filter by channel and by reason; the variables give the channel name, the reason and the error.
 
 ## Dashboard
 
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
+Add the **Notify.Events** widget: one line per channel with the result and the time of its last message. **Send a message** opens a form: channel, title and message. A setting hides the button.
+
+## Limits
+
+- Notify.Events is a cloud service: without Internet access, nothing is sent.
+- Notify.Events offers no way to check a token without sending a message: a wrong token shows at the first message (or with **Send a test message**).
+- The images of Gladys cameras cannot be read by an external integration: give the snapshot URL of the camera itself (or of Frigate, of a NVR…). Digest authentication is not supported.
+- The action buttons of Notify.Events messages (callbacks) are not supported.
 
 ## Troubleshooting
 
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+- **Notify.Events does not know this token**: copy it again from the source of the channel; a deleted source stops working at once.
+- **Message refused**: the monthly messages of the plan are used up, or an image was attached on the free plan. The reason given by Notify.Events is shown in brackets.
+- **Sent without image**: the camera did not give its image (address, credentials, HTTP code shown in the message).
+- Logs: Integrations → Notify.Events → Logs. The tokens are never written there; `LOG_LEVEL=debug` shows every message sent.
+
+## Credits
+
+Not affiliated with Notify.Events. Notify.Events is a trademark of its owner. Report issues on [GitHub](https://github.com/guim31/gladys-notify-events/issues).

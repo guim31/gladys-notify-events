@@ -30,6 +30,14 @@ Gladys before reporting a problem.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+The integration stores the Notify.Events source tokens in the Gladys
+configuration (secret fields), never in `/data`, in the logs or in the states
+published to Gladys. `/data` only holds the outcome of the last message of each
+channel (`notify-events-state.json`: result, the first 200 characters of the
+message, dates). Network: HTTPS to `notify.events`, and HTTP(S) to the image
+URLs written in the scene actions (credentials in such a URL are sent as a Basic
+authorization header).
+
 Out of scope: Gladys Assistant itself (see its
 [security policy](https://github.com/GladysAssistant/Gladys/security/policy)),
 and the third-party services and devices the integration talks to.

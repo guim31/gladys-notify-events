@@ -1,177 +1,666 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "Notify.Events",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Notifications from Gladys scenes to Telegram, Slack, Discord, e-mail, SMS… via Notify.Events.",
+    "fr": "Les notifications des scènes Gladys vers Telegram, Slack, Discord, e-mail, SMS… via Notify.Events.",
+    "de": "Benachrichtigungen aus Gladys-Szenen an Telegram, Slack, Discord, E-Mail, SMS… über Notify.Events.",
+    "es": "Notificaciones de las escenas de Gladys a Telegram, Slack, Discord, correo, SMS… con Notify.Events."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
-  "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "docker_image": "ghcr.io/guim31/gladys-notify-events:1.0.0",
+  "gladys_version": ">=5.2.0",
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-notify-events/main/cover.png",
+  "categories": ["notifications"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Connect your Notify.Events channels",
+        "fr": "Connecter vos canaux Notify.Events",
+        "de": "Deine Notify.Events-Kanäle verbinden",
+        "es": "Conectar sus canales Notify.Events"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "On notify.events, create a channel, add its recipients (Telegram, e-mail…), then add a source such as cURL: paste its token below. One token per channel, five channels at most.",
+        "fr": "Sur notify.events, créez un canal, ajoutez ses destinataires (Telegram, e-mail…), puis ajoutez une source comme cURL : collez son jeton ci-dessous. Un jeton par canal, cinq canaux au plus.",
+        "de": "Erstelle auf notify.events einen Kanal, füge seine Empfänger hinzu (Telegram, E-Mail…) und dann eine Quelle wie cURL: Füge ihr Token unten ein. Ein Token pro Kanal, höchstens fünf Kanäle.",
+        "es": "En notify.events, cree un canal, añada sus destinatarios (Telegram, correo…) y luego una fuente como cURL: pegue su token a continuación. Un token por canal, cinco canales como máximo."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://notify.events/",
+          "label": {
+            "en": "Notify.Events website",
+            "fr": "Site de Notify.Events",
+            "de": "Notify.Events-Website",
+            "es": "Sitio de Notify.Events"
+          }
+        },
+        {
+          "url": "https://notify.events/en/source/curl",
+          "label": {
+            "en": "The cURL source",
+            "fr": "La source cURL",
+            "de": "Die Quelle cURL",
+            "es": "La fuente cURL"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "channel_1_name",
+      "type": "string",
+      "label": {
+        "en": "Channel 1: name",
+        "fr": "Canal 1 : nom",
+        "de": "Kanal 1: Name",
+        "es": "Canal 1: nombre"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Shown in Gladys (device, scenes, widget). Empty: \"Notify.Events 1\".",
+        "fr": "Affiché dans Gladys (appareil, scènes, widget). Vide : « Notify.Events 1 ».",
+        "de": "Wird in Gladys angezeigt (Gerät, Szenen, Widget). Leer: „Notify.Events 1“.",
+        "es": "Se muestra en Gladys (dispositivo, escenas, widget). Vacío: «Notify.Events 1»."
+      },
+      "placeholder": {
+        "en": "Family Telegram",
+        "fr": "Telegram famille",
+        "de": "Familien-Telegram",
+        "es": "Telegram familia"
+      },
+      "required": false
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "channel_1_token",
+      "type": "secret",
+      "label": {
+        "en": "Channel 1: source token",
+        "fr": "Canal 1 : jeton de la source",
+        "de": "Kanal 1: Token der Quelle",
+        "es": "Canal 1: token de la fuente"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "32 characters, shown by Notify.Events when you add a source (cURL, for example) to the channel.",
+        "fr": "32 caractères, affichés par Notify.Events quand vous ajoutez une source (cURL, par exemple) au canal.",
+        "de": "32 Zeichen, die Notify.Events anzeigt, wenn du dem Kanal eine Quelle hinzufügst (zum Beispiel cURL).",
+        "es": "32 caracteres, que Notify.Events muestra al añadir una fuente (cURL, por ejemplo) al canal."
+      },
+      "required": false
     },
     {
-      "key": "unit",
+      "key": "channel_2_name",
+      "type": "string",
+      "label": {
+        "en": "Channel 2: name",
+        "fr": "Canal 2 : nom",
+        "de": "Kanal 2: Name",
+        "es": "Canal 2: nombre"
+      },
+      "placeholder": {
+        "en": "Name",
+        "fr": "Nom",
+        "de": "Name",
+        "es": "Nombre"
+      },
+      "required": false
+    },
+    {
+      "key": "channel_2_token",
+      "type": "secret",
+      "label": {
+        "en": "Channel 2: source token",
+        "fr": "Canal 2 : jeton de la source",
+        "de": "Kanal 2: Token der Quelle",
+        "es": "Canal 2: token de la fuente"
+      },
+      "required": false
+    },
+    {
+      "key": "channel_3_name",
+      "type": "string",
+      "label": {
+        "en": "Channel 3: name",
+        "fr": "Canal 3 : nom",
+        "de": "Kanal 3: Name",
+        "es": "Canal 3: nombre"
+      },
+      "placeholder": {
+        "en": "Name",
+        "fr": "Nom",
+        "de": "Name",
+        "es": "Nombre"
+      },
+      "required": false
+    },
+    {
+      "key": "channel_3_token",
+      "type": "secret",
+      "label": {
+        "en": "Channel 3: source token",
+        "fr": "Canal 3 : jeton de la source",
+        "de": "Kanal 3: Token der Quelle",
+        "es": "Canal 3: token de la fuente"
+      },
+      "required": false
+    },
+    {
+      "key": "channel_4_name",
+      "type": "string",
+      "label": {
+        "en": "Channel 4: name",
+        "fr": "Canal 4 : nom",
+        "de": "Kanal 4: Name",
+        "es": "Canal 4: nombre"
+      },
+      "placeholder": {
+        "en": "Name",
+        "fr": "Nom",
+        "de": "Name",
+        "es": "Nombre"
+      },
+      "required": false
+    },
+    {
+      "key": "channel_4_token",
+      "type": "secret",
+      "label": {
+        "en": "Channel 4: source token",
+        "fr": "Canal 4 : jeton de la source",
+        "de": "Kanal 4: Token der Quelle",
+        "es": "Canal 4: token de la fuente"
+      },
+      "required": false
+    },
+    {
+      "key": "channel_5_name",
+      "type": "string",
+      "label": {
+        "en": "Channel 5: name",
+        "fr": "Canal 5 : nom",
+        "de": "Kanal 5: Name",
+        "es": "Canal 5: nombre"
+      },
+      "placeholder": {
+        "en": "Name",
+        "fr": "Nom",
+        "de": "Name",
+        "es": "Nombre"
+      },
+      "required": false
+    },
+    {
+      "key": "channel_5_token",
+      "type": "secret",
+      "label": {
+        "en": "Channel 5: source token",
+        "fr": "Canal 5 : jeton de la source",
+        "de": "Kanal 5: Token der Quelle",
+        "es": "Canal 5: token de la fuente"
+      },
+      "required": false
+    },
+    {
+      "key": "language",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
-    },
-    {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Language of the integration texts",
+        "fr": "Langue des textes de l'intégration",
+        "de": "Sprache der Texte der Integration",
+        "es": "Idioma de los textos de la integración"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Used for the names and states of the channel devices, the test message and the errors.",
+        "fr": "Pour les noms et états des appareils des canaux, le message de test et les erreurs.",
+        "de": "Für die Namen und Zustände der Kanal-Geräte, die Testnachricht und die Fehler.",
+        "es": "Para los nombres y estados de los dispositivos de los canales, el mensaje de prueba y los errores."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": "fr",
+      "options": [
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français",
+            "de": "Französisch",
+            "es": "Francés"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand",
+            "de": "Deutsch",
+            "es": "Alemán"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Spanish",
+            "fr": "Espagnol",
+            "de": "Spanisch",
+            "es": "Español"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Send a test message",
+        "fr": "Envoyer un message de test",
+        "de": "Testnachricht senden",
+        "es": "Enviar un mensaje de prueba"
+      },
+      "description": {
+        "en": "Sends a test message to every configured channel.",
+        "fr": "Envoie un message de test à chaque canal configuré.",
+        "de": "Sendet eine Testnachricht an jeden eingerichteten Kanal.",
+        "es": "Envía un mensaje de prueba a cada canal configurado."
+      },
+      "timeout_seconds": 90
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "delivery_failed",
+      "label": {
+        "en": "Notify.Events message not sent",
+        "fr": "Message Notify.Events non envoyé",
+        "de": "Notify.Events-Nachricht nicht gesendet",
+        "es": "Mensaje Notify.Events no enviado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A message could not be sent. At most once per channel and reason every 15 minutes.",
+        "fr": "Un message n'a pas pu être envoyé. Au plus une fois par canal et par raison toutes les 15 minutes.",
+        "de": "Eine Nachricht konnte nicht gesendet werden. Höchstens einmal pro Kanal und Grund alle 15 Minuten.",
+        "es": "No se ha podido enviar un mensaje. Como máximo una vez por canal y motivo cada 15 minutos."
       },
       "fields": [
         {
-          "key": "device",
+          "key": "channel",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Channel",
+            "fr": "Canal",
+            "de": "Kanal",
+            "es": "Canal"
+          },
+          "description": {
+            "en": "The Notify.Events channels added in Discovery.",
+            "fr": "Les canaux Notify.Events ajoutés dans Découverte.",
+            "de": "Die unter Entdecken hinzugefügten Notify.Events-Kanäle.",
+            "es": "Los canales Notify.Events añadidos en Descubrir."
+          },
+          "required": false
         },
         {
-          "key": "target",
+          "key": "reason",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Reason",
+            "fr": "Raison",
+            "de": "Grund",
+            "es": "Motivo"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "token",
+              "label": {
+                "en": "Token refused",
+                "fr": "Jeton refusé",
+                "de": "Token abgelehnt",
+                "es": "Token rechazado"
+              }
+            },
+            {
+              "value": "unreachable",
+              "label": {
+                "en": "Notify.Events unreachable",
+                "fr": "Notify.Events injoignable",
+                "de": "Notify.Events nicht erreichbar",
+                "es": "Notify.Events inaccesible"
+              }
+            },
+            {
+              "value": "limit",
+              "label": {
+                "en": "Too many messages",
+                "fr": "Trop de messages",
+                "de": "Zu viele Nachrichten",
+                "es": "Demasiados mensajes"
+              }
+            },
+            {
+              "value": "rejected",
+              "label": {
+                "en": "Message refused (plan limit…)",
+                "fr": "Message refusé (limite de la formule…)",
+                "de": "Nachricht abgelehnt (Tariflimit…)",
+                "es": "Mensaje rechazado (límite del plan…)"
+              }
+            },
+            {
+              "value": "service",
+              "label": {
+                "en": "Error of Notify.Events",
+                "fr": "Erreur de Notify.Events",
+                "de": "Fehler von Notify.Events",
+                "es": "Error de Notify.Events"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "channel_name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Channel",
+            "fr": "Canal",
+            "de": "Kanal",
+            "es": "Canal"
+          }
+        },
+        {
+          "key": "reason",
+          "type": "string",
+          "label": {
+            "en": "Reason",
+            "fr": "Raison",
+            "de": "Grund",
+            "es": "Motivo"
+          }
+        },
+        {
+          "key": "error",
+          "type": "string",
+          "label": {
+            "en": "Error",
+            "fr": "Erreur",
+            "de": "Fehler",
+            "es": "Error"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "send_notification",
+      "label": {
+        "en": "Send a Notify.Events message",
+        "fr": "Envoyer un message Notify.Events",
+        "de": "Notify.Events-Nachricht senden",
+        "es": "Enviar un mensaje Notify.Events"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "To one channel, with title, priority, level and an optional image from a URL.",
+        "fr": "À un canal, avec titre, priorité, niveau et une image facultative depuis une URL.",
+        "de": "An einen Kanal, mit Titel, Priorität, Stufe und einem optionalen Bild von einer URL.",
+        "es": "A un canal, con título, prioridad, nivel y una imagen opcional desde una URL."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
-          "key": "device",
+          "key": "channel",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Channel",
+            "fr": "Canal",
+            "de": "Kanal",
+            "es": "Canal"
+          },
+          "description": {
+            "en": "The Notify.Events channels added in Discovery.",
+            "fr": "Les canaux Notify.Events ajoutés dans Découverte.",
+            "de": "Die unter Entdecken hinzugefügten Notify.Events-Kanäle.",
+            "es": "Los canales Notify.Events añadidos en Descubrir."
+          },
           "required": true
-        }
-      ],
-      "outputs": [
+        },
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Title (optional)",
+            "fr": "Titre (facultatif)",
+            "de": "Titel (optional)",
+            "es": "Título (opcional)"
+          },
+          "required": false
+        },
+        {
+          "key": "message",
+          "type": "string",
+          "label": {
+            "en": "Message",
+            "fr": "Message",
+            "de": "Nachricht",
+            "es": "Mensaje"
+          },
+          "description": {
+            "en": "Tags <b>, <i>, <a> and <br> are allowed.",
+            "fr": "Les balises <b>, <i>, <a> et <br> sont permises.",
+            "de": "Die Tags <b>, <i>, <a> und <br> sind erlaubt.",
+            "es": "Se permiten las etiquetas <b>, <i>, <a> y <br>."
+          },
+          "required": true
+        },
+        {
+          "key": "priority",
+          "type": "select",
+          "label": {
+            "en": "Priority",
+            "fr": "Priorité",
+            "de": "Priorität",
+            "es": "Prioridad"
+          },
+          "description": {
+            "en": "Empty: normal.",
+            "fr": "Vide : normale.",
+            "de": "Leer: normal.",
+            "es": "Vacío: normal."
+          },
+          "required": false,
+          "options": [
+            {
+              "value": "lowest",
+              "label": {
+                "en": "Lowest",
+                "fr": "Très basse",
+                "de": "Sehr niedrig",
+                "es": "Muy baja"
+              }
+            },
+            {
+              "value": "low",
+              "label": {
+                "en": "Low",
+                "fr": "Basse",
+                "de": "Niedrig",
+                "es": "Baja"
+              }
+            },
+            {
+              "value": "normal",
+              "label": {
+                "en": "Normal",
+                "fr": "Normale",
+                "de": "Normal",
+                "es": "Normal"
+              }
+            },
+            {
+              "value": "high",
+              "label": {
+                "en": "High",
+                "fr": "Haute",
+                "de": "Hoch",
+                "es": "Alta"
+              }
+            },
+            {
+              "value": "highest",
+              "label": {
+                "en": "Highest",
+                "fr": "Très haute",
+                "de": "Sehr hoch",
+                "es": "Muy alta"
+              }
+            }
+          ]
+        },
+        {
+          "key": "level",
+          "type": "select",
+          "label": {
+            "en": "Level",
+            "fr": "Niveau",
+            "de": "Stufe",
+            "es": "Nivel"
+          },
+          "description": {
+            "en": "Empty: information. Some recipients color the message by level.",
+            "fr": "Vide : information. Certains destinataires colorent le message selon le niveau.",
+            "de": "Leer: Information. Manche Empfänger färben die Nachricht nach Stufe.",
+            "es": "Vacío: información. Algunos destinatarios colorean el mensaje según el nivel."
+          },
+          "required": false,
+          "options": [
+            {
+              "value": "verbose",
+              "label": {
+                "en": "Verbose",
+                "fr": "Détail",
+                "de": "Ausführlich",
+                "es": "Detalle"
+              }
+            },
+            {
+              "value": "info",
+              "label": {
+                "en": "Information",
+                "fr": "Information",
+                "de": "Information",
+                "es": "Información"
+              }
+            },
+            {
+              "value": "notice",
+              "label": {
+                "en": "Notice",
+                "fr": "Avis",
+                "de": "Hinweis",
+                "es": "Aviso"
+              }
+            },
+            {
+              "value": "warning",
+              "label": {
+                "en": "Warning",
+                "fr": "Avertissement",
+                "de": "Warnung",
+                "es": "Advertencia"
+              }
+            },
+            {
+              "value": "error",
+              "label": {
+                "en": "Error",
+                "fr": "Erreur",
+                "de": "Fehler",
+                "es": "Error"
+              }
+            },
+            {
+              "value": "success",
+              "label": {
+                "en": "Success",
+                "fr": "Succès",
+                "de": "Erfolg",
+                "es": "Éxito"
+              }
+            }
+          ]
+        },
+        {
+          "key": "image_url",
+          "type": "string",
+          "label": {
+            "en": "Image URL (optional)",
+            "fr": "URL d'une image (facultative)",
+            "de": "Bild-URL (optional)",
+            "es": "URL de una imagen (opcional)"
+          },
+          "description": {
+            "en": "A camera snapshot for example: downloaded by the integration and attached (paid plans).",
+            "fr": "Un instantané de caméra par exemple : téléchargé par l'intégration et joint (formules payantes).",
+            "de": "Zum Beispiel ein Kamera-Schnappschuss: von der Integration geladen und angehängt (kostenpflichtige Tarife).",
+            "es": "Una instantánea de cámara por ejemplo: la integración la descarga y la adjunta (planes de pago)."
+          },
+          "placeholder": {
+            "en": "http://camera.local/snapshot.jpg",
+            "fr": "http://camera.local/snapshot.jpg",
+            "de": "http://camera.local/snapshot.jpg",
+            "es": "http://camera.local/snapshot.jpg"
+          },
+          "required": false
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "notify_events",
+      "label": {
+        "en": "Notify.Events",
+        "fr": "Notify.Events",
+        "de": "Notify.Events",
+        "es": "Notify.Events"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Last result of each channel and a button to send a message.",
+        "fr": "Dernier résultat de chaque canal et un bouton pour envoyer un message.",
+        "de": "Letztes Ergebnis jedes Kanals und eine Schaltfläche zum Senden einer Nachricht.",
+        "es": "Último resultado de cada canal y un botón para enviar un mensaje."
+      },
+      "icon": "bell",
+      "action_timeout_seconds": 30,
+      "settings": [
+        {
+          "key": "show_send_button",
+          "type": "boolean",
+          "label": {
+            "en": "Show the \"Send a message\" button",
+            "fr": "Afficher le bouton « Envoyer un message »",
+            "de": "Schaltfläche „Nachricht senden“ anzeigen",
+            "es": "Mostrar el botón «Enviar un mensaje»"
+          },
+          "required": false,
+          "default": true
+        }
+      ]
     }
   ]
 }
