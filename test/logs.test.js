@@ -81,6 +81,29 @@ test('a failure repeated on a channel is written once, and its end once', async 
   );
 });
 
+test('an image failing again and again is written once, and its return once', async (t) => {
+  const logs = captureLogs(t);
+  const world = await createWorld();
+  t.after(() => world.app.stop());
+  const devices = await addDiscovered(world);
+  logs.clear();
+  const send = (url) =>
+    world.fake.sceneAction(SCENE_ACTIONS.SEND, {
+      channel: devices[0].external_id,
+      message: 'x',
+      image_url: url,
+    });
+  for (let i = 0; i < 3; i += 1) {
+    await send('http://camera.test/private.jpg');
+  }
+  assert.equal(logs.at('warn', 'error').length, 1);
+  await send('http://camera.test/snapshot.jpg');
+  assert.deepEqual(
+    logs.at('info').map((line) => line.replace(/^.*\] /, '')),
+    ['Channel 1: images are attached again'],
+  );
+});
+
 test('no log line ever holds a token', async (t) => {
   const logs = captureLogs(t);
   const world = await createWorld();

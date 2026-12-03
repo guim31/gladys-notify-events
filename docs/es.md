@@ -29,7 +29,7 @@ El estado de conexión se pone en rojo cuando no hay ningún token, cuando un to
 
 ## Los canales en Gladys
 
-Abra **Descubrir**: cada canal de la configuración es un dispositivo con su nombre. Añada los que quiera usar: la acción de escena y el disparador proponen los canales añadidos. El dispositivo muestra el resultado del último mensaje (enviado, enviado sin imagen o el motivo del fallo), ese mensaje y la fecha del último envío correcto; su botón envía una prueba.
+Abra **Descubrir**: cada canal de la configuración es un dispositivo con su nombre. Añada los que quiera usar: la acción de escena y el disparador proponen los canales añadidos. El dispositivo muestra el resultado del último mensaje (enviado, enviado sin imagen o el motivo del fallo), ese mensaje y la fecha del último envío correcto; su botón envía una prueba, cuyo resultado aparece en el dispositivo.
 
 Un canal se reconoce por su posición en la configuración (canal 1 a 5): mover un token a otra posición crea un dispositivo nuevo.
 

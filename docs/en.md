@@ -29,7 +29,7 @@ The connection status turns red when no token is entered, when a token is malfor
 
 ## Channels in Gladys
 
-Open **Discovery**: each channel of the configuration is a device carrying its name. Add those you want to use: the scene action and the trigger list the channels added. The device shows the result of the last message (sent, sent without image, or the reason of the failure), that message and the date of the last successful sending; its button sends a test.
+Open **Discovery**: each channel of the configuration is a device carrying its name. Add those you want to use: the scene action and the trigger list the channels added. The device shows the result of the last message (sent, sent without image, or the reason of the failure), that message and the date of the last successful sending; its button sends a test, whose outcome shows on the device.
 
 A channel is known by its position in the configuration (channel 1 to 5): moving a token to another position makes a new device.
 

@@ -29,7 +29,7 @@ Der Verbindungsstatus wird rot, wenn kein Token eingegeben ist, wenn ein Token f
 
 ## Die Kanäle in Gladys
 
-Öffne **Entdecken**: Jeder Kanal der Konfiguration ist ein Gerät mit seinem Namen. Füge die hinzu, die du nutzen willst: Die Szenenaktion und der Auslöser bieten die hinzugefügten Kanäle an. Das Gerät zeigt das Ergebnis der letzten Nachricht (gesendet, ohne Bild gesendet oder den Grund des Fehlers), diese Nachricht und das Datum des letzten erfolgreichen Versands; seine Schaltfläche sendet einen Test.
+Öffne **Entdecken**: Jeder Kanal der Konfiguration ist ein Gerät mit seinem Namen. Füge die hinzu, die du nutzen willst: Die Szenenaktion und der Auslöser bieten die hinzugefügten Kanäle an. Das Gerät zeigt das Ergebnis der letzten Nachricht (gesendet, ohne Bild gesendet oder den Grund des Fehlers), diese Nachricht und das Datum des letzten erfolgreichen Versands; seine Schaltfläche sendet einen Test, dessen Ergebnis am Gerät erscheint.
 
 Ein Kanal wird an seinem Platz in der Konfiguration erkannt (Kanal 1 bis 5): Verschiebst du ein Token an einen anderen Platz, entsteht ein neues Gerät.
 

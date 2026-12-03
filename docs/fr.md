@@ -29,7 +29,7 @@ L'état de connexion passe au rouge quand aucun jeton n'est saisi, quand un jeto
 
 ## Les canaux dans Gladys
 
-Ouvrez **Découverte** : chaque canal de la configuration est un appareil qui porte son nom. Ajoutez ceux que vous voulez utiliser : l'action de scène et le déclencheur proposent les canaux ajoutés. L'appareil montre le résultat du dernier message (envoyé, envoyé sans image, ou la raison de l'échec), ce message et la date du dernier envoi réussi ; son bouton envoie un test.
+Ouvrez **Découverte** : chaque canal de la configuration est un appareil qui porte son nom. Ajoutez ceux que vous voulez utiliser : l'action de scène et le déclencheur proposent les canaux ajoutés. L'appareil montre le résultat du dernier message (envoyé, envoyé sans image, ou la raison de l'échec), ce message et la date du dernier envoi réussi ; son bouton envoie un test, dont le résultat s'affiche sur l'appareil.
 
 Un canal est reconnu par sa place dans la configuration (canal 1 à 5) : déplacer un jeton vers une autre place crée un nouvel appareil.
 
